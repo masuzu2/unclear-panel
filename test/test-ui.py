@@ -77,7 +77,46 @@ with sync_playwright() as p:
     check('mock importFile resolves ok', page.evaluate("window.unc.importFile('C:\\\\x\\\\out.mp4')")['ok'])
     check('mock revealFolder resolves ok', page.evaluate("window.unc.revealFolder('C:\\\\x')")['ok'])
 
-    page.screenshot(path='test/screenshots/ui-task2.png', full_page=True)
+    # --- e2e flow 1: full job lifecycle with stubbed render (Task 6) ---
+    page.evaluate("""() => {
+        window.engine.render = function(cli, cfg, inp, out, handlers) {
+            return new Promise((resolve) => {
+                let p = 0;
+                const t = setInterval(() => {
+                    p += 25; handlers.onProgress(p);
+                    if (p >= 100) { clearInterval(t); resolve({code: 0, cancelled: false}); }
+                }, 150);
+            });
+        };
+    }""")
+    page.click('#render-btn')
+    page.wait_for_selector('#job-list .job.state-done', timeout=15000)
+    done_state = page.eval_on_selector('#job-list .job.state-done .job-state', 'el => el.textContent')
+    check('e2e job reaches done', 'done' in done_state)
+
+    # --- e2e flow 2: cancel mid-render ---
+    page.evaluate("""() => {
+        window.engine.render = function(cli, cfg, inp, out, handlers) {
+            let resolveP;
+            const pr = new Promise((resolve) => {
+                resolveP = resolve;
+                let p = 0;
+                const t = setInterval(() => { p += 5; handlers.onProgress(p); }, 120);
+            });
+            pr.cancel = () => resolveP({code: -1, cancelled: true});
+            return pr;
+        };
+    }""")
+    page.click('#render-btn')
+    page.wait_for_selector('#job-list .job.state-rendering .cancel', timeout=10000)
+    page.click('#job-list .job.state-rendering .cancel')
+    page.wait_for_selector('#job-list .job.state-cancelled', timeout=10000)
+    check('e2e cancel reaches cancelled state', True)
+
+    # console error sweep after all flows
+    check('no console errors at end', not errors)
+
+    page.screenshot(path='test/screenshots/ui-task6.png', full_page=True)
     check('no console errors at end', not errors)
     browser.close()
 
