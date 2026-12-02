@@ -1,8 +1,9 @@
 // unclear panel — engine bridge: builds blur config files and runs unclear-cli.
 // CEP Node compatible (CommonJS via mixed context); also loadable with plain node for tests.
 (function (factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
-  else window.engine = factory();
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window !== 'undefined') window.engine = api; // mixed-context may define module too
 })(function () {
   'use strict';
 
@@ -79,8 +80,20 @@
       runP,
       cancelPromise.then(function () {
         cancelled = true;
-        if (currentProc) {
-          try { currentProc.kill(); } catch (e) { /* already dead */ }
+        if (currentProc && currentProc.pid) {
+          // blur-cli spawns vspipe.exe and ffmpeg.exe children — killing the
+          // parent alone orphans them (they keep writing the output file).
+          // taskkill /T kills the whole tree; plain kill() as fallback.
+          var cp;
+          try { cp = require('child_process'); } catch (e) { cp = null; }
+          if (cp) {
+            try {
+              cp.execFile('taskkill', ['/PID', String(currentProc.pid), '/T', '/F'],
+                { windowsHide: true }, function () { /* best effort */ });
+            } catch (e) { try { currentProc.kill(); } catch (e2) {} }
+          } else {
+            try { currentProc.kill(); } catch (e) { /* already dead */ }
+          }
         }
         return { code: -1, cancelled: true };
       })

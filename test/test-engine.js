@@ -52,6 +52,18 @@ check('buildConfig interp + engine', cfg.includes('interpolated fps: 5x') && cfg
   let alive = '';
   try { alive = execSync('tasklist /FI "IMAGENAME eq unclear-cli.exe" /NH', { encoding: 'utf8' }); } catch (e) { alive = ''; }
   check('no unclear-cli left after cancel', !alive.includes('unclear-cli.exe'));
+  let vspipe = '';
+  try { vspipe = execSync('tasklist /FI "IMAGENAME eq vspipe.exe" /NH', { encoding: 'utf8' }); } catch (e) { vspipe = ''; }
+  check('no vspipe left after cancel', !vspipe.includes('vspipe.exe'));
+  // no encoder still writing OUR output file (matched by command line)
+  let encoders = '';
+  try {
+    encoders = execSync(
+      'powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"name=\'ffmpeg.exe\'\\" | Where-Object {$_.CommandLine -like \'*panel cancel test*\'} | Measure-Object | Select-Object -ExpandProperty Count"',
+      { encoding: 'utf8' }
+    ).trim();
+  } catch (e) { encoders = '0'; }
+  check('no ffmpeg writing our output after cancel', encoders === '0', `(count=${encoders})`);
 
   console.log('---');
   console.log(failed ? `${failed} FAILED` : 'ALL PASS');

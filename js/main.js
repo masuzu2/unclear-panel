@@ -84,7 +84,7 @@
         '<div class="job-head">' +
           '<span class="job-name"></span>' +
           '<span class="job-state"></span>' +
-          (job.state === 'rendering' || job.state === 'exporting'
+          (job.state === 'rendering'
             ? '<button class="cancel" data-i="' + i + '">cancel</button>'
             : '') +
         '</div>' +
@@ -94,7 +94,7 @@
       el.querySelector('.job-name').textContent = job.name;
       el.querySelector('.job-state').textContent =
         job.state === 'rendering' ? Math.round(job.progress || 0) + '%'
-        : job.state === 'exporting' ? 'exporting…'
+        : job.state === 'exporting' ? 'exporting… (cannot be cancelled)'
         : job.state === 'importing' ? 'importing…'
         : job.state === 'done' ? '✔ done'
         : job.state === 'cancelled' ? 'cancelled'
@@ -170,6 +170,9 @@
         fs.writeFileSync(cfgPath, cfgText);
         exportPath = pathMod.join(outDir, seq.name.replace(/[^\w-]+/g, ' ') + ' - export.mov');
         outPath = pathMod.join(outDir, seq.name.replace(/[^\w-]+/g, ' ') + ' - unclear.mp4');
+        // cli exits 0 even on failure, so a leftover file from a cancelled/failed
+        // earlier run would fake "success" — always start from no output file
+        try { fs.unlinkSync(outPath); } catch (e) { /* not there, fine */ }
       } else {
         // browser dev mode: paths are mocked anyway
         cfgPath = 'C:\\mock\\config.cfg';

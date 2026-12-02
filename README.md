@@ -10,6 +10,20 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 เปิด Premiere → Window → Extensions → unclear
 
+**ติดตั้ง manual ก็ได้:** copy โฟลเดอร์นี้ทั้งโฟลเดอร์ไปที่
+`%APPDATA%\Adobe\CEP\extensions\unclear-panel` แล้วรันคำสั่งเปิด PlayerDebugMode
+ใน install.ps1 เอง (registry `HKCU\Software\Adobe\CSXS.{9,10,11,12}` →
+`PlayerDebugMode = 1`)
+
+## ค่า default ที่ควรรู้
+
+- **unclear-cli path** default ชี้ไป `D:\projects\blur-composer\unclear-app\bin\Release\unclear-cli.exe`
+  (เครื่อง dev เท่านั้น) — เครื่องอื่นกด ⚙ แล้วชี้ไปที่ unclear-cli.exe ที่ติดตั้งไว้
+- **Output folder ว่าง** = ไฟล์ชั่วคราวอยู่ `%TEMP%\unclear-panel\` (จะเปิดโฟลเดอร์ให้ตอนจบ)
+- ระหว่าง "exporting…" ยกเลิกไม่ได้ (Premiere export เป็น blocking call) —
+  กด cancel ได้เฉพาะตอน rendering (%)
+- ไฟล์ output เก่าที่ชื่อซ้ำจะถูกลบก่อน render ทุกครั้ง (กัน import ไฟล์ค้าง)
+
 ## สถานะการทดสอบ
 
 - UI + job queue: ทดสอบใน browser ผ่าน (Playwright)

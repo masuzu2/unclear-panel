@@ -26,10 +26,14 @@ var unc = (function () {
             if (!projectPath || projectPath === "") {
                 projectPath = ""; // unsaved project — export still works
             }
+            // frameRateHorizontal is fps×100 in Premiere (2997 = 29.97 fps, 2500 = 25 fps)
+            // — normalize to real fps here so the panel contract is "plain fps".
+            var fps = Math.round((parseInt(seq.frameRateHorizontal, 10) || 0) / 100);
+            if (!fps || fps < 1) fps = 60; // paranoia: never hand blur a 0 fps
             return JSON.stringify({
                 ok: true,
                 name: seq.name,
-                fps: parseInt(seq.frameRateHorizontal, 10),
+                fps: fps,
                 projectPath: projectPath
             });
         } catch (e) {
@@ -69,9 +73,16 @@ var unc = (function () {
             if (!preset) {
                 return fail("no .epr export preset found — set one in settings (gear icon)");
             }
-            // QuickTime/ProRes container. If the chosen .epr is H.264-based this
-            // still encodes; extension of outPath is set by the panel (.mov).
-            var ok = seq.exportAsMediaDirect(outPath, preset, app.encoders.QUICKTIME);
+            // Documented signature: exportAsMediaDirect(outputPath, presetPath, workAreaType)
+            // workAreaType is an integer (0 = entire sequence); PProPanel sample uses
+            // app.encoder.ENCODE_ENTIRE. There is no "app.encoders" object.
+            var workAreaType = 0;
+            try {
+                if (app.encoder && app.encoder.ENCODE_ENTIRE !== undefined) {
+                    workAreaType = app.encoder.ENCODE_ENTIRE;
+                }
+            } catch (encErr) { /* fall back to 0 */ }
+            var ok = seq.exportAsMediaDirect(outPath, preset, workAreaType);
             return JSON.stringify({ ok: !!ok });
         } catch (e) {
             return fail(String(e));

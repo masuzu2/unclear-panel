@@ -8,6 +8,9 @@
 //   unc.importFile(path)   -> Promise<{ok, error?}>
 //   unc.revealFolder(path) -> {ok}
 //
+// VALUE contract: getSequenceInfo().fps is PLAIN fps (60, not 6000). host.jsx
+// normalizes Premiere's frameRateHorizontal (fps×100) before answering.
+//
 // In CEP, real CSInterface.evalScript talks to host.jsx. In a plain browser
 // there is no __adobe_cep__, so everything below is faked for development
 // and Playwright tests.

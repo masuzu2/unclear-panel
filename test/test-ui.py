@@ -59,13 +59,15 @@ with sync_playwright() as p:
     page.evaluate("""window.ui.renderQueue([
         {name:'seq-one', state:'done'},
         {name:'seq-two', state:'rendering', progress:42.6},
-        {name:'seq-three', state:'error', error:'boom'}
+        {name:'seq-three', state:'error', error:'boom'},
+        {name:'seq-four', state:'exporting'}
     ])""")
-    check('3 jobs rendered', page.eval_on_selector_all('#job-list .job', 'els => els.length') == 3)
+    check('4 jobs rendered', page.eval_on_selector_all('#job-list .job', 'els => els.length') == 4)
     check('done state shown', page.eval_on_selector('#job-list .job:nth-child(1) .job-state', 'el => el.textContent') == '✔ done')
     check('progress % shown', '43' in page.eval_on_selector('#job-list .job:nth-child(2) .job-state', 'el => el.textContent'))
     check('error message shown', 'boom' in page.eval_on_selector('#job-list .job:nth-child(3) .job-state', 'el => el.textContent'))
-    check('cancel button only on active job', page.eval_on_selector_all('#job-list .cancel', 'els => els.length') == 1)
+    check('exporting shows uncancellable label', 'cannot be cancelled' in page.eval_on_selector('#job-list .job:nth-child(4) .job-state', 'el => el.textContent'))
+    check('cancel button only on rendering job', page.eval_on_selector_all('#job-list .cancel', 'els => els.length') == 1)
     bar = page.eval_on_selector('#job-list .job:nth-child(2) .bar > div', 'el => el.style.width')
     check('progress bar width', bar == '42.6%')
 
@@ -116,8 +118,6 @@ with sync_playwright() as p:
     # console error sweep after all flows
     check('no console errors at end', not errors)
 
-    page.screenshot(path='test/screenshots/ui-task6.png', full_page=True)
-    check('no console errors at end', not errors)
     browser.close()
 
 print('---')
