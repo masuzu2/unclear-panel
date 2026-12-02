@@ -69,6 +69,14 @@ with sync_playwright() as p:
     bar = page.eval_on_selector('#job-list .job:nth-child(2) .bar > div', 'el => el.style.width')
     check('progress bar width', bar == '42.6%')
 
+    # mock contract (Task 3)
+    check('mock host is browser', page.evaluate("window.unc.host") == 'browser')
+    seq = page.evaluate("window.unc.getSequenceInfo()")
+    check('mock sequence info fields', seq['ok'] and seq['name'] == 'my-amazing-seq' and seq['fps'] == 60 and 'projectPath' in seq)
+    check('mock exportSequence resolves ok', page.evaluate("window.unc.exportSequence('C:\\\\x\\\\out.mov','')")['ok'])
+    check('mock importFile resolves ok', page.evaluate("window.unc.importFile('C:\\\\x\\\\out.mp4')")['ok'])
+    check('mock revealFolder resolves ok', page.evaluate("window.unc.revealFolder('C:\\\\x')")['ok'])
+
     page.screenshot(path='test/screenshots/ui-task2.png', full_page=True)
     check('no console errors at end', not errors)
     browser.close()
