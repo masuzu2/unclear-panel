@@ -8,24 +8,39 @@
 <body>
   <div id="app">
     <header>
-      <h1 class="brand">unclear</h1>
+      <div class="brand-row">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <filter id="mblur" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.6"/>
+            </filter>
+          </defs>
+          <circle cx="13" cy="16" r="9" fill="#7ef0c2" filter="url(#mblur)" opacity=".85"/>
+          <circle cx="20" cy="16" r="9" fill="#4fc9f0" filter="url(#mblur)" opacity=".55"/>
+        </svg>
+        <h1 class="brand">unclear</h1>
+      </div>
       <p class="tagline">motion blur for your sequence — one click</p>
     </header>
 
     <section class="presets" aria-label="blur presets">
       <button class="preset" id="preset-low" data-blur-amount="0.3">
+        <span class="preset-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="preset-name">Low</span>
         <span class="preset-amount">0.3</span>
       </button>
       <button class="preset" id="preset-medium" data-blur-amount="0.5">
+        <span class="preset-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="preset-name">Medium</span>
         <span class="preset-amount">0.5</span>
       </button>
       <button class="preset selected" id="preset-normal" data-blur-amount="1.0">
+        <span class="preset-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="preset-name">Normal</span>
         <span class="preset-amount">1.0</span>
       </button>
       <button class="preset" id="preset-max" data-blur-amount="1.2">
+        <span class="preset-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="preset-name">Max</span>
         <span class="preset-amount">1.2</span>
       </button>
