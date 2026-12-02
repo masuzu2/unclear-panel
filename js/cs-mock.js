@@ -37,6 +37,7 @@
   if (IN_CEP) {
     unc = {
       host: 'premiere',
+      getHost: function () { return 'premiere'; },
       getSequenceInfo: function () {
         return evalScriptAsync('unc.getSequenceInfo()').then(parseJsonish);
       },
@@ -64,6 +65,7 @@
 
     unc = {
       host: 'browser',
+      getHost: function () { return 'browser'; },
       getSequenceInfo: function () { return Promise.resolve(MOCK_SEQ); },
       exportSequence: function (outPath) {
         // fake an export: 1s pause, then report success. Tests that need a real
