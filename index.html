@@ -1,13 +1,93 @@
 <!DOCTYPE html>
 <html>
-<head><meta charset="utf-8"><title>unclear</title>
-<link rel="stylesheet" href="css/style.css"></head>
+<head>
+<meta charset="utf-8">
+<title>unclear</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
 <body>
   <div id="app">
-    <h1 class="brand">unclear</h1>
-    <p class="tagline">motion blur for your sequence — one click</p>
+    <header>
+      <h1 class="brand">unclear</h1>
+      <p class="tagline">motion blur for your sequence — one click</p>
+    </header>
+
+    <section class="presets" aria-label="blur presets">
+      <button class="preset" id="preset-low" data-blur-amount="0.3">
+        <span class="preset-name">Low</span>
+        <span class="preset-amount">0.3</span>
+      </button>
+      <button class="preset" id="preset-medium" data-blur-amount="0.5">
+        <span class="preset-name">Medium</span>
+        <span class="preset-amount">0.5</span>
+      </button>
+      <button class="preset selected" id="preset-normal" data-blur-amount="1.0">
+        <span class="preset-name">Normal</span>
+        <span class="preset-amount">1.0</span>
+      </button>
+      <button class="preset" id="preset-max" data-blur-amount="1.2">
+        <span class="preset-name">Max</span>
+        <span class="preset-amount">1.2</span>
+      </button>
+    </section>
+
+    <section class="options">
+      <label class="option-row">
+        <span class="option-label">Interpolated fps</span>
+        <select id="interp-fps">
+          <option value="5x" selected>5x (recommended)</option>
+          <option value="10x">10x</option>
+          <option value="custom">custom…</option>
+        </select>
+        <input type="number" id="interp-fps-custom" min="60" max="2000" step="60" value="600" class="hidden">
+      </label>
+      <div class="option-row">
+        <span class="option-label">Engine</span>
+        <div class="toggle" id="engine" role="switch" aria-checked="false">
+          <button class="toggle-opt selected" data-engine="svp">SVP <small>(fast)</small></button>
+          <button class="toggle-opt" data-engine="rife">RIFE <small>(quality)</small></button>
+        </div>
+      </div>
+    </section>
+
+    <button id="render-btn" class="render-btn">🎬 BLUR SEQUENCE</button>
+
+    <section id="job-list" aria-label="render jobs"></section>
+
+    <footer>
+      <button id="settings-btn" class="gear" aria-label="settings">⚙</button>
+    </footer>
+
+    <div id="settings-dialog" class="dialog hidden" role="dialog" aria-label="settings">
+      <div class="dialog-inner">
+        <h2>Settings</h2>
+        <label>unclear-cli path
+          <input type="text" id="set-cli-path" placeholder="D:\...\unclear-cli.exe">
+        </label>
+        <label>Output folder
+          <input type="text" id="set-output-folder" placeholder="D:\blurred">
+        </label>
+        <label>GPU type
+          <select id="set-gpu-type">
+            <option value="nvidia" selected>nvidia</option>
+            <option value="amd">amd</option>
+            <option value="intel">intel</option>
+          </select>
+        </label>
+        <label>Quality (CRF 0-51)
+          <input type="number" id="set-quality" min="0" max="51" value="17">
+        </label>
+        <label>Export preset (.epr, optional)
+          <input type="text" id="set-epr-path" placeholder="auto-detect from Premiere">
+        </label>
+        <div class="dialog-actions">
+          <button id="settings-close" class="btn">Close</button>
+        </div>
+      </div>
+    </div>
   </div>
   <script src="js/CSInterface.js"></script>
   <script src="js/cs-mock.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

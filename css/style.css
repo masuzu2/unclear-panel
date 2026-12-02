@@ -1,1 +1,132 @@
-/* unclear panel styles — filled in Task 2 */
+/* unclear panel — dark, single mint accent */
+:root {
+  --bg: #12131a;
+  --bg-raised: #1b1d27;
+  --border: #2a2d3d;
+  --text: #e8e9ef;
+  --text-dim: #8b8fa3;
+  --accent: #7ef0c2;
+  --accent-ink: #0d2019;
+  --error: #ff7a7a;
+  --ok: #7ef0c2;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.45 system-ui, sans-serif;
+  padding: 14px;
+  min-width: 320px;
+}
+.hidden { display: none !important; }
+
+header { margin-bottom: 14px; }
+.brand {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+.tagline { color: var(--text-dim); font-size: 11.5px; }
+
+/* presets */
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.preset {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 8px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.preset:hover { border-color: var(--text-dim); }
+.preset.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.preset-name { font-weight: 700; }
+.preset-amount { color: var(--text-dim); font-size: 11px; }
+.preset.selected .preset-amount { color: var(--accent); }
+
+/* options */
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.option-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.option-label { color: var(--text-dim); }
+select, input[type="text"], input[type="number"] {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font: inherit;
+}
+#interp-fps-custom { width: 90px; }
+
+.toggle { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.toggle-opt {
+  background: transparent; color: var(--text-dim); border: 0;
+  padding: 6px 12px; cursor: pointer; font: inherit;
+}
+.toggle-opt small { font-size: 10px; }
+.toggle-opt.selected { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+/* render button */
+.render-btn {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 0; border-radius: 10px;
+  padding: 13px;
+  font: 700 15px system-ui;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+}
+.render-btn:hover { filter: brightness(1.08); }
+.render-btn:active { transform: translateY(1px); }
+
+/* jobs */
+#job-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.job {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.job .job-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.job .job-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.job .job-state { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+.job.state-done .job-state { color: var(--ok); }
+.job.state-error .job-state { color: var(--error); }
+.job .bar { height: 5px; background: var(--border); border-radius: 3px; margin-top: 7px; overflow: hidden; }
+.job .bar > div { height: 100%; width: 0%; background: var(--accent); transition: width .25s; }
+.job .cancel {
+  background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+  border-radius: 5px; cursor: pointer; padding: 2px 8px; font-size: 11px;
+}
+.job .cancel:hover { color: var(--error); border-color: var(--error); }
+
+footer { display: flex; justify-content: flex-end; margin-top: 12px; }
+.gear { background: transparent; border: 0; color: var(--text-dim); font-size: 17px; cursor: pointer; }
+.gear:hover { color: var(--text); }
+
+/* settings dialog */
+.dialog {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center;
+}
+.dialog-inner {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  width: 92%;
+}
+.dialog-inner h2 { font-size: 15px; margin-bottom: 12px; }
+.dialog-inner label { display: block; color: var(--text-dim); font-size: 11.5px; margin-bottom: 10px; }
+.dialog-inner input, .dialog-inner select { width: 100%; margin-top: 3px; }
+.dialog-actions { text-align: right; }
+.btn {
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 14px; cursor: pointer; font: inherit;
+}
+.btn:hover { border-color: var(--text-dim); }
